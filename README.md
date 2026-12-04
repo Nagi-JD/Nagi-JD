@@ -1,6 +1,10 @@
-## Saturn
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/fixes-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/fixes-light.svg">
+  <img src="assets/fixes-light.svg" width="100%" alt="Saturn, independent smart contract security researcher. Critical findings fixed upstream: Superfluid (400,000 SUP bounty), Suzaku (PR #251), Snapshot (PR #302).">
+</picture>
 
-Independent smart contract and protocol security researcher (EVM, Solana, plus the off-chain code around them: indexers, leaders, keepers, wallets, APIs). Two Criticals fixed in public code, and a 400,000 SUP bounty from Superfluid.
+Independent smart contract and protocol security researcher (EVM, Solana, plus the off-chain code around them: indexers, leaders, keepers, wallets, APIs). Three Criticals fixed in public code (Superfluid, Suzaku, Snapshot), one of them paid 400,000 SUP.
 
 ### Highlights
 
