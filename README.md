@@ -1,68 +1,39 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="assets/banner-light.svg">
-  <img src="assets/banner-dark.svg" alt="Saturn — security researcher: smart contracts (EVM, Solana) and web applications">
-</picture>
+## Saturn
 
-<p align="center">
-  <samp>I audit smart contracts on EVM and Solana, and break web applications.<br>
-  Assumptions first, invariants second. Every finding ships with a failing test.</samp>
-</p>
+Independent smart contract and protocol security researcher (EVM, Solana, plus the off-chain code around them: indexers, leaders, keepers, wallets, APIs). Two Criticals fixed in public code, and a 400,000 SUP bounty from Superfluid.
 
-<p align="center">
-  <a href="https://cantina.xyz/u/Nagi97K"><img src="https://img.shields.io/badge/Cantina-%40Nagi97K-1f6feb?style=flat-square&labelColor=0d1117" alt="Cantina"></a>
-  <a href="https://hackenproof.com/hackers/saturndotbash"><img src="https://img.shields.io/badge/HackenProof-saturndotbash-2ea043?style=flat-square&labelColor=0d1117" alt="HackenProof"></a>
-  <a href="https://github.com/Nagi-JD/audit-portfolio"><img src="https://img.shields.io/badge/write--ups-audit--portfolio-8957e5?style=flat-square&labelColor=0d1117" alt="Portfolio"></a>
-</p>
+### Highlights
 
----
+- **Superfluid:** GDAv1 liquidated distribution flows that did not exist, which drained the reward account and minted unbacked Super Tokens. Reproduced on the bytecode deployed on Base. 400,000 SUP bounty. [Case study](https://github.com/Nagi-JD/audit-portfolio/tree/main/superfluid)
+- **Suzaku:** an operator could raise validator weights within one epoch, past its collateral. Critical, fixed in [PR #251](https://github.com/suzaku-network/suzaku-core/pull/251). [Case study](https://github.com/Nagi-JD/audit-portfolio/tree/main/suzaku)
+- **ZooBC:** one free transaction stopped block production network-wide. Critical, fixed in node 0.6.2.
+- **Snapshot:** forgeable webhook tokens, chained with an unauthenticated SSRF into the internal network. Critical, fixed.
 
-## Disclosed
+### Bounties and disclosures
 
-| Target | Sev | Class | Outcome |
-|:--|:--|:--|:--|
-| **Suzaku** | `CRITICAL` | intra-epoch validator stake inflation | confirmed & fixed — [suzaku-core#250](https://github.com/suzaku-network/suzaku-core/issues/250) |
-| **Hyperbridge** | `HIGH` | handler storage poisoning from unprivileged EOA | reported · PoC |
-| **AladdinDAO** f(x) v2 | `HIGH` | maker surplus-collateral capture on stale orders | reported · PoC |
-| **ThunderPick** | `HIGH` | application-layer flaw (web2) | confirmed · hotfixed |
-| **OnRe** | `—` | program owner-check weakness (solana) | private |
+| Date | Protocol | Finding | Severity | Outcome | Evidence |
+|---|---|---|---|---|---|
+| 2026-09 | Superfluid | GDAv1 liquidates a flow that was never created (unbacked mint) | Critical | 400,000 SUP | [fix](https://github.com/superfluid-org/protocol-monorepo/blob/dev/packages/ethereum-contracts/contracts/agreements/gdav1/GeneralDistributionAgreementV1.sol) · [write-up](https://github.com/Nagi-JD/audit-portfolio/tree/main/superfluid) |
+| 2026-04 | Suzaku | Stake inflation within one epoch | Critical | fixed | [#250](https://github.com/suzaku-network/suzaku-core/issues/250) · [PR #251](https://github.com/suzaku-network/suzaku-core/pull/251) · [write-up](https://github.com/Nagi-JD/audit-portfolio/tree/main/suzaku) |
+| 2026-11 | ZooBC | Liveness halt through a poisoned transaction | Critical | fixed in 0.6.2 | private audit |
+| 2026-08 | Snapshot | Webhook token forgery + SSRF | Critical | fixed | [TO FILL: link or private] |
+| 2026-12 | Tacit | Block-leader seat capture | griefing (team's rating) | fixed, bounty credited | private |
+| 2026-12 | Tacit | Governance index trusts calldata over the verified call (one note votes twice) | [TO FILL] | fixed | [41f2719](https://github.com/z0r0z/tacit/commit/41f2719b62fc6f59c8529f8664432f6e5be1eee3) |
+| [TO FILL] | Hyperbridge | Handler storage poisoned by an unprivileged account | High | fixed | [write-up](https://github.com/Nagi-JD/audit-portfolio/tree/main/hyperbridge) |
+| [TO FILL] | Fluid | SSRF through `rpcUrl` (internal network, secret header leak) | High | fixed | private |
+| 2026-10 | Rainbet | RabbitMQ exposed to the internet, Erlang distribution port open | High | fixed | private |
+| [TO FILL] | ThunderPick | Application-layer flaw (web) | High | fixed, bounty paid | private |
+| 2026-11 | Bucket Protocol | [TO FILL] | [TO FILL] | fixed | HackenProof |
 
-> [!NOTE]
-> Private and NDA engagements aren't listed. Ask and I'll walk you through what I can share.
+### Private audits
 
-<details>
-<summary><b>Methodology</b></summary>
+| Date | Client | Scope | Report |
+|---|---|---|---|
+| 2026-08 | Tower Exchange | Black box: web, API, RPC, AI services, contract integration | [team's remediation report](https://github.com/Nagi-JD/audit-portfolio/tree/main/tower-exchange) |
+| 2026-11 | ZooBC | Node 0.6.1 (C++), wallet, bridge | private |
 
-<br>
+### Working with me
 
-| Step | Approach |
-|:--|:--|
-| **1** | **Invariants before code** — write what must never be true, in the protocol's vocabulary, before reading a single function |
-| **2** | **Trust boundaries** — map every entry point to the weakest caller that can reach it; most Highs live where an author assumed a privileged caller |
-| **3** | **State over time** — cross-epoch, cross-block, cross-chain; snapshots correct in isolation, wrong in sequence |
-| **4** | **PoC or it didn't happen** — a finding is a failing test on the vulnerable commit that passes on the fix |
+For new clients I work on contingency. You pay only if I find a confirmed Critical or High, delivered with a test that fails on your commit and passes on the fix. The scope is a frozen commit with a fixed window, and severity follows [Immunefi v2.3](https://immunefi.com/immunefi-vulnerability-severity-classification-system-v2-3/), with a third party named in advance if we disagree. Mediums and Lows are reported at no charge. Disclosure stays private until the fix, and I publish only with your agreement.
 
-</details>
-
----
-
-## Stack
-
-```
-evm       solidity · yul · foundry · slither
-solana    rust · anchor · spl / token-2022
-web       typescript · node · php · burp suite
-```
-
----
-
-## Open for work
-
-Competitive and private audits (EVM / Solana), plus web application and API security.
-
-KYC-verified on HackenProof — currently running **6 programs**:
-`Bitkub #15` · `SuperEarn #39` · `Solv #49` · `Dexalot #63`
-
-<p align="center">
-  <b>Discord</b> <code>saturncitizen</code> &nbsp;·&nbsp; <b>Email</b> <code>saturnbashct@proton.me</code>
-</p>
+Discord `saturncitizen` · `saturnbashct@proton.me` · [Cantina](https://cantina.xyz/u/Nagi97K) · [HackenProof](https://hackenproof.com/hackers/saturndotbash)
